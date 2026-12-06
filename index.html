@@ -5,32 +5,66 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Arnau Nogué</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@300;600&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
+
+        <canvas id="escena"></canvas>
+        <div id="noche"></div>
     <header>
+        
         <h1>Arnau Nogué i Burgas</h1>
         <p>Estudiante de Desarrollo de Aplicaciones Web</p>
+        <div class="sol"></div>
+        <div class="nube nube1"></div>
+        <div class="nube nube2"></div>
+        <div class="montana lejana"></div>
+        <div class="montana media"></div>
+        <div class="montana cercana"></div>
+        <button class="vaca" type="button" aria-label="Vaca">🐄</button>
     </header>
 
     <main>
         <section>
-            <h2>Sobre mí</h2>
-            <p>Trabajo como impresor de huecograbado en una fábrica de envases flexibles. Antes estudié un grado medio
-                de Electromecánica de Vehículos. Ahora estoy haciendo el grado superior de Desarrollo de Aplicaciones
-                Web.</p>
-            <p>Mi objetivo es dedicarme al desarrollo web y trabajar en remoto.</p>
+            <span class="etapa">Parada 1</span>
+            <h2>Electromecánica de Vehículos</h2>
+            <p>Estudié dos años de grado medio, donde aprendí un poco de todo sobre los vehículos. Después hice seis
+                meses de prácticas en un taller.</p>
+        </section>
+
+        <section>
+            <span class="etapa">Parada 2</span>
+            <h2>Impresor de huecograbado</h2>
+            <p>Llevo siete años en una fábrica de envases flexibles. Soy el responsable de la máquina: me encargo de que
+                todo salga bien, con un equipo a mi cargo.</p>
+        </section>
+
+        <section>
+            <span class="etapa">Parada 3</span>
+            <h2>Desarrollo de Aplicaciones Web</h2>
+            <p>Empecé el grado superior en septiembre de 2026. Hasta ahora, lo que más me ha gustado es programar y
+                diseñar páginas web.</p>
+        </section>
+
+        <section class="cima">
+            <span class="etapa">La cima</span>
+            <h2>Desarrollador web en remoto</h2>
+            <p>Mi meta es trabajar como desarrollador web en remoto.</p>
         </section>
         <section>
             <h2>Tecnologías</h2>
             <ul>
-                <ul>
-                    <li>HTML</li>
-                    <li>CSS</li>
-                    <li>Java</li>
-                    <li>MySQL</li>
-                    <li>XML</li>
-                </ul>
+                <li>HTML</li>
+                <li>CSS</li>
+                <li>Java</li>
+                <li>MySQL</li>
+                <li>XML</li>
             </ul>
         </section>
         <section>
@@ -38,9 +72,21 @@
             <p>En construcción</p>
         </section>
     </main>
+
     <footer>
         <a href="https://github.com/arnaunogue">GitHub</a>
     </footer>
+
+    <script src="script.js"></script>
+   <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+    }
+</script>
+<script type="module" src="escena.js"></script>
 </body>
 
 </html>
