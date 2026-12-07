@@ -193,7 +193,100 @@ const estrellasMaterial = new THREE.PointsMaterial({
 });
 const estrellas = new THREE.Points(estrellasGeometria, estrellasMaterial);
 escena.add(estrellas);
+// Vía Láctea: miles de estrellas concentradas en una franja del cielo
+const viaPosiciones = [];
+const viaColores = [];
+const colorEstrella = new THREE.Color();
+const ejeInclinacion = new THREE.Vector3(0, 0, 1);
+const inclinacionBanda = THREE.MathUtils.degToRad(50);
 
+for (let i = 0; i < 35000; i++) {
+    const angulo = Math.random() * Math.PI * 2;
+    const desvio = (Math.random() + Math.random() + Math.random() - 1.5) * 0.25;
+
+    const punto = new THREE.Vector3(Math.cos(angulo), desvio, Math.sin(angulo));
+    punto.normalize().multiplyScalar(140);
+    punto.applyAxisAngle(ejeInclinacion, inclinacionBanda);
+
+    if (punto.y < 0) {
+        continue;
+    }
+
+    viaPosiciones.push(punto.x, punto.y, punto.z);
+    colorEstrella.setHSL(0.55 + Math.random() * 0.2, 0.5, 0.7 + Math.random() * 0.3);
+    viaColores.push(colorEstrella.r, colorEstrella.g, colorEstrella.b);
+}
+
+const viaGeometria = new THREE.BufferGeometry();
+viaGeometria.setAttribute("position", new THREE.Float32BufferAttribute(viaPosiciones, 3));
+viaGeometria.setAttribute("color", new THREE.Float32BufferAttribute(viaColores, 3));
+
+const viaMaterial = new THREE.PointsMaterial({
+    size: 0.35,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0,
+    fog: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false
+});
+const viaLactea = new THREE.Points(viaGeometria, viaMaterial);
+escena.add(viaLactea);
+// Mancha de luz difuminada (para la nebulosa)
+function crearManchaLuz() {
+    const lienzo = document.createElement("canvas");
+    lienzo.width = 128;
+    lienzo.height = 128;
+    const ctx = lienzo.getContext("2d");
+    const degradado = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    degradado.addColorStop(0, "rgba(255, 255, 255, 0.6)");
+    degradado.addColorStop(0.4, "rgba(255, 255, 255, 0.15)");
+    degradado.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = degradado;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(lienzo);
+}
+
+const texturaMancha = crearManchaLuz();
+const nebulosa = new THREE.Group();
+
+function anadirMancha(angulo, colores, tamanoMin, tamanoMax) {
+    const punto = new THREE.Vector3(Math.cos(angulo), (Math.random() - 0.5) * 0.12, Math.sin(angulo));
+    punto.normalize().multiplyScalar(135);
+    punto.applyAxisAngle(ejeInclinacion, inclinacionBanda);
+    if (punto.y < 0) {
+        return;
+    }
+    const color = colores[Math.floor(Math.random() * colores.length)];
+    const mancha = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+            map: texturaMancha,
+            color: color,
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false
+        })
+    );
+    mancha.position.copy(punto);
+    const tamano = tamanoMin + Math.random() * (tamanoMax - tamanoMin);
+    mancha.scale.set(tamano, tamano, 1);
+    nebulosa.add(mancha);
+}
+
+// Nubes de gas a lo largo de toda la franja: violetas, azules y rosas
+for (let i = 0; i < 80; i++) {
+    anadirMancha(Math.random() * Math.PI * 2, [0x8a7cff, 0x5fa8ff, 0xff9fd0], 25, 60);
+}
+
+// Núcleo de la galaxia: más brillante y cálido, delante y arriba
+for (let i = 0; i < 20; i++) {
+    anadirMancha(-Math.PI / 2 + 0.45 + (Math.random() - 0.5) * 0.6, [0xffd6a0, 0xffb8d0], 40, 70);}
+
+escena.add(nebulosa);
 // Colores del atardecer y de la noche
 const nieblaTarde = new THREE.Color(0xf0b98d);
 const nieblaNoche = new THREE.Color(0x0b1026);
@@ -229,22 +322,37 @@ function animar() {
     camaraZ += (objetivoZ - camaraZ) * 0.05;
 
     camara.position.set(0, 6 + progreso * 8, camaraZ);
-    camara.lookAt(0, 3, camaraZ - 50);
+    const mirarArriba = THREE.MathUtils.smoothstep(progreso, 0.8, 1) * 25;
+    camara.lookAt(0, 3 + mirarArriba, camaraZ - 50);
 
     // El sol baja con el scroll: de 8 grados sobre el horizonte a 6 por debajo
-const elevacion = 8 - THREE.MathUtils.smoothstep(progreso, 0.1, 0.85) * 14;    const phi = THREE.MathUtils.degToRad(90 - elevacion);
+    const elevacion = 8 - THREE.MathUtils.smoothstep(progreso, 0.1, 0.85) * 14;
+    const phi = THREE.MathUtils.degToRad(90 - elevacion);
     const theta = THREE.MathUtils.degToRad(165);
     posicionSol.setFromSphericalCoords(1, phi, theta);
     ajustesCielo.sunPosition.value.copy(posicionSol);
     sol.position.copy(posicionSol).multiplyScalar(100);
 
     // Anochece según lo que has bajado
-const noche = THREE.MathUtils.smoothstep(progreso, 0.55, 0.95);    escena.fog.color.lerpColors(nieblaTarde, nieblaNoche, noche);
+    const noche = THREE.MathUtils.smoothstep(progreso, 0.55, 0.95); escena.fog.color.lerpColors(nieblaTarde, nieblaNoche, noche);
     sol.color.lerpColors(luzTarde, luzLuna, noche);
     sol.intensity = 2.5 - noche * 2;
     ambiente.intensity = 0.8 - noche * 0.5;
     estrellasMaterial.opacity = noche;
     estrellas.position.copy(camara.position);
+
+    const brilloVia = THREE.MathUtils.smoothstep(progreso, 0.85, 1);
+    viaMaterial.opacity = brilloVia * 0.9;
+    viaLactea.position.copy(camara.position);
+    nebulosa.position.copy(camara.position);
+    nebulosa.children.forEach((mancha) => {
+        mancha.material.opacity = brilloVia * 0.25;
+    });
+
+    // El cielo gira muy despacio, como en una foto de larga exposición
+    viaLactea.rotation.y += delta * 0.03;
+    nebulosa.rotation.y += delta * 0.03;
+
     renderer.render(escena, camara);
     requestAnimationFrame(animar);
 }

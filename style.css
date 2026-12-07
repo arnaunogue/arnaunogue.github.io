@@ -40,7 +40,6 @@ main {
 }
 
 
-
 h2 {
     color: var(--acento);
     font-family: "Fraunces", serif;
@@ -72,15 +71,13 @@ section::before {
     border: 3px solid var(--valle);
     border-radius: 50%;
 }
-
 h1 {
     font-size: clamp(2.5rem, 7vw, 5rem);
-    font-family: "Fraunces", serif;
-    font-weight: 300;
+    font-family: "Allerta Stencil", sans-serif;
+    font-weight: 400;
     text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
     margin: 0;
     animation: tinta 2.5s ease-out;
-
 }
 
 header h1,
@@ -187,4 +184,30 @@ footer {
 .contacto a:hover {
     background-color: var(--acento);
     color: var(--valle);
+}
+.final {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+    opacity: 0;
+    transition: opacity 2s ease;
+}
+
+.final.visible {
+    opacity: 1;
+}
+
+
+.final p {
+    font-family: "Cinzel", serif;
+    font-weight: 400;
+    font-size: clamp(1.6rem, 4.5vw, 3rem);
+    letter-spacing: 4px;
+    line-height: 1.4;
+    max-width: 800px;
+    color: #f3ead8;
+    text-shadow: 0 0 25px rgba(255, 220, 170, 0.35), 0 4px 20px rgba(0, 0, 0, 0.8);
 }

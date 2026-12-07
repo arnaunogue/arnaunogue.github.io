@@ -1,5 +1,5 @@
 
-const secciones = document.querySelectorAll("section");
+const secciones = document.querySelectorAll("section, .final");
 
 const observador = new IntersectionObserver((entradas) => {
     entradas.forEach((entrada) => {
