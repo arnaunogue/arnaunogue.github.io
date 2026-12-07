@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { Sky } from "three/addons/objects/Sky.js";
 // Escena y cámara
 const canvas = document.querySelector("#escena");
 const escena = new THREE.Scene();
@@ -9,12 +10,29 @@ const camara = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerH
 camara.position.set(0, 6, 30);
 camara.lookAt(0, 3, -20);
 
+
 // Niebla del color del horizonte: lo lejano se funde con el cielo
 escena.fog = new THREE.Fog(0xf0b98d, 10, 70);
 
 // Renderer
 const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
+
+// Cielo físico: simula cómo la atmósfera dispersa la luz del sol
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.6;
+
+const cielo = new Sky();
+cielo.scale.setScalar(10000);
+escena.add(cielo);
+
+const ajustesCielo = cielo.material.uniforms;
+ajustesCielo.turbidity.value = 10;
+ajustesCielo.rayleigh.value = 3;
+ajustesCielo.mieCoefficient.value = 0.005;
+ajustesCielo.mieDirectionalG.value = 0.7;
+
+const posicionSol = new THREE.Vector3();
 
 // Ruido fractal: varias capas de ruido, cada una más pequeña
 const ruido = new ImprovedNoise();
@@ -34,7 +52,7 @@ function altura(x, z) {
 }
 
 // Terreno: un plano con muchos triángulos
-const geometria = new THREE.PlaneGeometry(60, 240, 80, 288);const puntos = geometria.attributes.position;
+const geometria = new THREE.PlaneGeometry(60, 240, 80, 288); const puntos = geometria.attributes.position;
 
 for (let i = 0; i < puntos.count; i++) {
     const x = puntos.getX(i);
@@ -55,9 +73,9 @@ for (let i = 0; i < puntos.count; i++) {
     const llano = normales.getZ(i);
 
     const cantidadRoca = Math.max(
-    THREE.MathUtils.smoothstep(h, 6, 11),
-    THREE.MathUtils.smoothstep(1 - llano, 0.3, 0.5)
-);
+        THREE.MathUtils.smoothstep(h, 6, 11),
+        THREE.MathUtils.smoothstep(1 - llano, 0.3, 0.5)
+    );
     const cantidadNieve = THREE.MathUtils.smoothstep(h, 10, 13);
 
     const color = verde.clone().lerp(roca, cantidadRoca).lerp(nieve, cantidadNieve);
@@ -110,7 +128,7 @@ escena.add(ambiente);
 // Vacas: cargamos el modelo y lo copiamos varias veces
 const cargador = new FBXLoader();
 const mezcladores = [];
-            const vacas = [];
+const vacas = [];
 
 const reloj = new THREE.Clock();
 
@@ -131,7 +149,7 @@ cargador.load("modelos/Cow.fbx", (modelo) => {
     const escala = 1.2 / (caja.max.y - caja.min.y);
     // Animación: la de estar quieta o comer; si no, la primera
     const animacion =
-modelo.animations.find((a) => /walk/i.test(a.name)) || modelo.animations[0];
+        modelo.animations.find((a) => /walk/i.test(a.name)) || modelo.animations[0];
     const lugares = [[2, 20], [-3.5, 12], [-5, 6], [4, 2], [3.5, -10], [-4, -22]];
     lugares.forEach(([x, z]) => {
         const vaca = SkeletonUtils.clone(modelo);
@@ -139,7 +157,7 @@ modelo.animations.find((a) => /walk/i.test(a.name)) || modelo.animations[0];
         vaca.position.set(x, altura(x, -z), z);
         vaca.rotation.y = Math.random() * Math.PI * 2;
         escena.add(vaca);
-                vacas.push({ modelo: vaca, velocidad: 0.3 + Math.random() * 0.3 });
+        vacas.push({ modelo: vaca, velocidad: 0.3 + Math.random() * 0.3 });
 
         if (animacion) {
             const mezclador = new THREE.AnimationMixer(vaca);
@@ -169,7 +187,9 @@ const estrellasMaterial = new THREE.PointsMaterial({
     size: 0.6,
     transparent: true,
     opacity: 0,
-    fog: false
+    fog: false,
+    depthWrite: false
+
 });
 const estrellas = new THREE.Points(estrellasGeometria, estrellasMaterial);
 escena.add(estrellas);
@@ -179,16 +199,17 @@ const nieblaTarde = new THREE.Color(0xf0b98d);
 const nieblaNoche = new THREE.Color(0x0b1026);
 const luzTarde = new THREE.Color(0xffc9a0);
 const luzLuna = new THREE.Color(0x9fb4ff);
-const capaNoche = document.querySelector("#noche");
+
+
 // Vuelo de la cámara según el scroll
 const recorrido = 70;
 let camaraZ = 30;
 
 // Bucle de animación
 function animar() {
-        const delta = reloj.getDelta();
+    const delta = reloj.getDelta();
     mezcladores.forEach((mezclador) => mezclador.update(delta));
-        // Las vacas avanzan hacia donde miran y siguen el terreno
+    // Las vacas avanzan hacia donde miran y siguen el terreno
     vacas.forEach((v) => {
         const vaca = v.modelo;
         vaca.rotation.y += (Math.random() - 0.5) * 0.02;
@@ -209,15 +230,21 @@ function animar() {
 
     camara.position.set(0, 6 + progreso * 8, camaraZ);
     camara.lookAt(0, 3, camaraZ - 50);
+
+    // El sol baja con el scroll: de 8 grados sobre el horizonte a 6 por debajo
+const elevacion = 8 - THREE.MathUtils.smoothstep(progreso, 0.1, 0.85) * 14;    const phi = THREE.MathUtils.degToRad(90 - elevacion);
+    const theta = THREE.MathUtils.degToRad(165);
+    posicionSol.setFromSphericalCoords(1, phi, theta);
+    ajustesCielo.sunPosition.value.copy(posicionSol);
+    sol.position.copy(posicionSol).multiplyScalar(100);
+
     // Anochece según lo que has bajado
-    const noche = THREE.MathUtils.smoothstep(progreso, 0.15, 0.6);
-    escena.fog.color.lerpColors(nieblaTarde, nieblaNoche, noche);
+const noche = THREE.MathUtils.smoothstep(progreso, 0.55, 0.95);    escena.fog.color.lerpColors(nieblaTarde, nieblaNoche, noche);
     sol.color.lerpColors(luzTarde, luzLuna, noche);
     sol.intensity = 2.5 - noche * 2;
     ambiente.intensity = 0.8 - noche * 0.5;
     estrellasMaterial.opacity = noche;
     estrellas.position.copy(camara.position);
-    capaNoche.style.opacity = noche;
     renderer.render(escena, camara);
     requestAnimationFrame(animar);
 }
